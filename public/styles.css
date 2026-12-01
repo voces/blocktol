@@ -879,49 +879,69 @@ a:hover {
   box-shadow: 0 10px 30px -8px var(--accent-soft);
 }
 
-/* The account footer: who is playing ("Playing as <name>", with their avatar)
-   and the account link, one quiet button in the overlay's bottom padding.
-   Negative margin pulls it into that padding so it doesn't shift the content;
-   padded for a tap target without looking like a button. */
+/* The footer: who is playing (an identity pill opening the profile) and the
+   account link, two separate controls in the overlay's bottom padding.
+   Negative margin pulls it into that padding so it doesn't shift the content. */
 .prestart {
   container: prestart / inline-size;
 }
 
-.prestart__account {
+.prestart__footer {
   position: relative;
   z-index: 2;
   flex: none;
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  gap: 4px;
   max-width: 100%;
   min-width: 0;
   margin: 4px 0 -14px;
-  padding: 4px 6px;
-  border: 0;
-  background: none;
   font: 500 12px var(--font);
   color: var(--text-mute);
   white-space: nowrap;
+}
+
+.prestart__footer button {
+  font: inherit;
+  color: inherit;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
-/* The identity pill: the avatar tile (glowing softly in the player's own hue,
+/* The identity pill: the avatar (glowing softly in the player's own hue,
    `--you`) and their name, on a frosted chip that lifts it off the blurred
-   board without competing with the start button. */
+   board. Hover brightens the chip and its ring; no underline, it's a chip. */
 .prestart__who {
   display: flex;
   align-items: center;
   gap: 7px;
   min-width: 0;
+  margin: 0;
   padding: 3px 12px 3px 3px;
+  border: 0;
   border-radius: 999px;
-  background: light-dark(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.06));
-  box-shadow:
-    inset 0 0 0 1px light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.09)),
-    0 6px 18px -10px var(--you);
+  --pill: light-dark(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.06));
+  --ring: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.09));
+  background: var(--pill);
+  box-shadow: inset 0 0 0 1px var(--ring), 0 6px 18px -10px var(--you);
   transition: background 0.15s, box-shadow 0.15s;
+}
+
+.prestart__who:hover,
+.prestart__who:focus-visible {
+  --pill: light-dark(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.11));
+  --ring: color-mix(in oklch, var(--you) 55%, transparent);
+  color: var(--color);
+}
+
+.prestart__who:active {
+  --pill: light-dark(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.15));
+}
+
+.prestart__who:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .prestart__avatar {
@@ -949,43 +969,43 @@ a:hover {
   color: var(--color);
 }
 
-.prestart__link--aside {
+.prestart__sep {
   flex: none;
+  opacity: 0.7;
 }
 
-.prestart__link--aside::before {
-  content: "·";
-  margin-right: 8px;
+/* The account link: a quiet text button, padded for a tap target without
+   looking like one. */
+.prestart__account {
+  flex: none;
+  margin: 0;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  transition: color 0.15s;
 }
 
-/* On a narrow board the identity keeps the room and the label folds away; the
-   button still opens the account section, and its aria-label still names it. */
-@container prestart (max-width: 380px) {
-  .prestart__link--aside {
-    display: none;
-  }
-}
-
-.prestart__account:hover .prestart__who,
-.prestart__account:focus-visible .prestart__who {
-  background: light-dark(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.1));
-}
-
-.prestart__account:hover .prestart__link,
-.prestart__account:focus-visible .prestart__link {
+.prestart__account:hover,
+.prestart__account:focus-visible {
   color: var(--color);
   text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
   text-underline-offset: 3px;
 }
 
 .prestart__account:focus-visible {
-  outline: none;
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
 }
 
-.prestart__account:focus-visible .prestart__who,
-.prestart__account:focus-visible:not(:has(.prestart__who)) .prestart__link {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+/* On a narrow board the identity keeps the room and the account link folds
+   away; the pill's dialog holds the Account section too. */
+@container prestart (max-width: 380px) {
+  .prestart__account--aside,
+  .prestart__sep {
+    display: none;
+  }
 }
 
 /* Shared panel heading (Today / Previous days / Attempts). */

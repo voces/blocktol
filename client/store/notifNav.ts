@@ -68,15 +68,16 @@ const abandonPastDayLink = () => {
   if (summarySeen) void api.getDailySummary({ timeZone: getTimeZone() });
 };
 
-// A pending request to open the profile at its Account section or the
-// delete-confirm sheet. Two sources, since the profile BUTTON is hidden while
+// A pending request to open the profile (at the top, or at its Account section)
+// or the delete-confirm sheet. Two sources, since the profile BUTTON is hidden while
 // today's daily is outstanding:
 //   - `?profile=account|delete` on the entry URL (the privacy page's rights
 //     cards), read from the entry snapshot like the day link;
 //   - requestProfile, from a control outside the button (the prestart overlay's
-//     account link).
+//     identity pill, "profile", and its account link, "account"). "profile"
+//     has no URL form: the privacy page only links the data-rights controls.
 // Profile takes it once, when it can open (see takeProfileRequest).
-export type ProfileRequest = "account" | "delete";
+export type ProfileRequest = "profile" | "account" | "delete";
 const entryProfile = new URLSearchParams(entrySearch).get("profile");
 export const profileRequest = signal<ProfileRequest | null>(
   entryProfile === "account" || entryProfile === "delete" ? entryProfile : null,

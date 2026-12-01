@@ -181,41 +181,39 @@ export const Prestart = () => {
            shared profile or a fresh anonymous one, before an attempt is spent
            on the wrong one. The avatar colour derives from the id, so it
            matches the player's other devices exactly when the id does.
-           Understated so it doesn't rival the start button; on a narrow board
-           the "Account & privacy" label folds away (container query in
-           styles.css) and the identity alone remains the link. */
+
+           Two controls, not one link: the identity pill opens the profile,
+           the text link its Account section. Understated so neither rivals the
+           start button; on a narrow board the account link folds away
+           (container query in styles.css) and the pill remains, its dialog
+           holding the Account section too. */
       }
-      <button
-        type="button"
-        class="prestart__account"
-        onClick={() => requestProfile("account")}
-        aria-label={me
-          ? `${t("prestart.playingAs", { name: me })} · ${
-            t("prestart.account")
-          }`
-          : undefined}
-      >
+      <div class="prestart__footer">
         {me && (
-          <span
+          <button
+            type="button"
             class="prestart__who"
             style={{ "--you": avatarColor(getId()) }}
-            aria-hidden="true"
+            onClick={() => requestProfile("profile")}
+            title={t("profile.open")}
           >
-            <span class="prestart__avatar">
+            <span class="prestart__avatar" aria-hidden="true">
               {avatarInitial(me)}
             </span>
             <span class="prestart__name">
               {tJsx("prestart.playingAs", { name: <b>{me}</b> })}
             </span>
-          </span>
+          </button>
         )}
-        <span
-          class={"prestart__link" + (me ? " prestart__link--aside" : "")}
-          aria-hidden={me ? "true" : undefined}
+        {me && <span class="prestart__sep" aria-hidden="true">·</span>}
+        <button
+          type="button"
+          class={"prestart__account" + (me ? " prestart__account--aside" : "")}
+          onClick={() => requestProfile("account")}
         >
           {t("prestart.account")}
-        </span>
-      </button>
+        </button>
+      </div>
     </div>
   );
 };
