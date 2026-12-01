@@ -879,28 +879,157 @@ a:hover {
   box-shadow: 0 10px 30px -8px var(--accent-soft);
 }
 
-/* The account footer: a quiet text link in the overlay's bottom padding.
-   Negative margin pulls it into that padding so it doesn't shift the content;
-   padded for a tap target without looking like a button. */
-.prestart__account {
+/* The footer: who is playing (an identity pill opening the profile) and the
+   account link, two separate controls in the overlay's bottom padding.
+   Negative margin pulls it into that padding so it doesn't shift the content. */
+.prestart {
+  container: prestart / inline-size;
+}
+
+.prestart__footer {
   position: relative;
   z-index: 2;
   flex: none;
-  margin: 4px 0 -14px;
-  padding: 6px 10px;
-  border: 0;
-  background: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  min-width: 0;
+  margin: 8px 0 -8px;
   font: 500 12px var(--font);
   color: var(--text-mute);
+  white-space: nowrap;
+}
+
+.prestart__footer button {
+  font: inherit;
+  color: inherit;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* The identity pill: the avatar (glowing softly in the player's own hue,
+   `--you`) and their name, on a frosted chip that lifts it off the blurred
+   board. Hover brightens the chip and its ring; no underline, it's a chip. */
+.prestart__who {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  margin: 0;
+  padding: 3px 12px 3px 3px;
+  border: 0;
+  border-radius: 999px;
+  --pill: light-dark(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.06));
+  --ring: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.09));
+  background: var(--pill);
+  box-shadow: inset 0 0 0 1px var(--ring), 0 6px 18px -10px var(--you);
+  transition: background 0.15s, box-shadow 0.15s;
+}
+
+.prestart__who:hover,
+.prestart__who:focus-visible {
+  --pill: light-dark(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.11));
+  --ring: color-mix(in oklch, var(--you) 55%, transparent);
+  color: var(--color);
+}
+
+.prestart__who:active {
+  --pill: light-dark(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.15));
+}
+
+.prestart__who:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.prestart__avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--you);
+  box-shadow: 0 0 10px -2px var(--you);
+  font: 700 12px var(--font);
+  color: #fff;
+}
+
+/* A long name ellipsizes rather than pushing the footer past the board. */
+.prestart__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.prestart__name b {
+  font-weight: 700;
+  color: var(--color);
+}
+
+/* Equal visual gaps either side: the link's tap padding is cancelled by its
+   negative inline margins, so only the separator's own margins show. */
+.prestart__sep {
+  flex: none;
+  margin: 0 10px;
+  opacity: 0.7;
+}
+
+/* The account link: a quiet text button, padded for a tap target without
+   looking like one (the negative margin keeps that padding out of the
+   spacing). */
+.prestart__account {
+  flex: none;
+  margin: 0 -8px;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  transition: color 0.15s;
 }
 
 .prestart__account:hover,
 .prestart__account:focus-visible {
   color: var(--color);
   text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
   text-underline-offset: 3px;
+}
+
+.prestart__account:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
+
+/* On a narrow board the identity keeps the room and the account link folds
+   away; the pill's dialog holds the Account section too. */
+@container prestart (max-width: 380px) {
+  .prestart__account--aside,
+  .prestart__sep {
+    display: none;
+  }
+}
+
+/* The smallest boards (a 320px phone) can't fit the content, the "Previous"
+   row and the footer at the roomy spacing: tighten the vertical rhythm so the
+   pill isn't clipped by the board's bottom edge. */
+@container prestart (max-width: 340px) {
+  .prestart__dots {
+    margin-top: 12px;
+  }
+
+  .prestart__prev {
+    margin-top: 10px;
+  }
+
+  .prestart__btn {
+    margin-top: 14px;
+  }
+
+  .prestart__footer {
+    margin-top: 6px;
+  }
 }
 
 /* Shared panel heading (Today / Previous days / Attempts). */

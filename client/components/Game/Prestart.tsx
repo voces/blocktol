@@ -4,11 +4,14 @@ import { Board } from "../Board.tsx";
 import { Button } from "../Button.tsx";
 import { Logo } from "../Logo.tsx";
 import { decoBlocks, decoCheckpoint } from "../IntroBoard.tsx";
+import { avatarColor, avatarInitial } from "../../../common/avatar.ts";
 import { formatSeconds } from "../../../common/format.ts";
 import { startDailyRun } from "../../store/board.ts";
 import { newDailyAvailable, playNewDaily } from "../../store/dailyRollover.ts";
 import { requestProfile } from "../../store/notifNav.ts";
-import { intlLocale, t } from "../../util/t.ts";
+import { profile } from "../../store/profile.ts";
+import { getId } from "../../util/id.ts";
+import { intlLocale, t, tJsx } from "../../util/t.ts";
 import { GameStateContext } from "./useGameState.ts";
 
 const ATTEMPTS = 3;
@@ -51,6 +54,12 @@ export const Prestart = () => {
   const priorToPrevious = spent[spent.length - 2] ?? null;
   const diff = previous && priorToPrevious
     ? previous.duration - priorToPrevious.duration
+    : null;
+
+  // The profile loads in parallel with boot; until it lands the footer is the
+  // bare account link.
+  const me = profile.value
+    ? profile.value.name || t("profile.anonymous")
     : null;
 
   const displayDate = new Date().toLocaleDateString(intlLocale(), {
@@ -165,17 +174,46 @@ export const Prestart = () => {
           )}
       </div>
       {
-        /* The way to the account controls while the profile button is hidden
-           (data export and erasure can't wait on the attempts). Understated so
-           it doesn't rival the start button. */
+        /* Who is about to play, and the way to the account controls while the
+           profile button is hidden (data export and erasure can't wait on the
+           attempts). The identity matters on a device the player hasn't used
+           in a while: it is the one sign of whether this device holds their
+           shared profile or a fresh anonymous one, before an attempt is spent
+           on the wrong one. The avatar colour derives from the id, so it
+           matches the player's other devices exactly when the id does.
+
+           Two controls, not one link: the identity pill opens the profile,
+           the text link its Account section. Understated so neither rivals the
+           start button; on a narrow board the account link folds away
+           (container query in styles.css) and the pill remains, its dialog
+           holding the Account section too. */
       }
-      <button
-        type="button"
-        class="prestart__account"
-        onClick={() => requestProfile("account")}
-      >
-        {t("prestart.account")}
-      </button>
+      <div class="prestart__footer">
+        {me && (
+          <button
+            type="button"
+            class="prestart__who"
+            style={{ "--you": avatarColor(getId()) }}
+            onClick={() => requestProfile("profile")}
+            title={t("profile.open")}
+          >
+            <span class="prestart__avatar" aria-hidden="true">
+              {avatarInitial(me)}
+            </span>
+            <span class="prestart__name">
+              {tJsx("prestart.playingAs", { name: <b>{me}</b> })}
+            </span>
+          </button>
+        )}
+        {me && <span class="prestart__sep" aria-hidden="true">·</span>}
+        <button
+          type="button"
+          class={"prestart__account" + (me ? " prestart__account--aside" : "")}
+          onClick={() => requestProfile("account")}
+        >
+          {t("prestart.account")}
+        </button>
+      </div>
     </div>
   );
 };

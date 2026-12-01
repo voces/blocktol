@@ -981,10 +981,10 @@ export const Profile = () => {
   const [focusAccount, setFocusAccount] = useState(false);
 
   // A profile request (notifNav: the privacy page's `?profile=` links or the
-  // prestart overlay's account link) opens the dialog on its Account section,
-  // or the delete-confirm sheet directly. It opens even with today's daily
-  // outstanding and the button hidden: the privacy page promises export and
-  // erasure "any time". It is held through boot (a resumed attempt may be about
+  // prestart overlay's identity pill and account link) opens the dialog, on its
+  // Account section for "account", or the delete-confirm sheet directly. It
+  // opens even with today's daily outstanding and the button hidden: the
+  // privacy page promises export and erasure "any time". It is held through boot (a resumed attempt may be about
   // to start) and any build or run, so it never lands over a live clock, then
   // taken once.
   const pending = profileRequest.value;
@@ -997,7 +997,7 @@ export const Profile = () => {
     else if (req === "account") {
       setFocusAccount(true);
       setOpen(true);
-    }
+    } else if (req === "profile") setOpen(true);
   }, [phase, pending]);
 
   const name = profile?.name || t("profile.anonymous");
