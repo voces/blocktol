@@ -893,10 +893,9 @@ a:hover {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
   max-width: 100%;
   min-width: 0;
-  margin: 4px 0 -14px;
+  margin: 8px 0 -8px;
   font: 500 12px var(--font);
   color: var(--text-mute);
   white-space: nowrap;
@@ -969,17 +968,21 @@ a:hover {
   color: var(--color);
 }
 
+/* Equal visual gaps either side: the link's tap padding is cancelled by its
+   negative inline margins, so only the separator's own margins show. */
 .prestart__sep {
   flex: none;
+  margin: 0 10px;
   opacity: 0.7;
 }
 
 /* The account link: a quiet text button, padded for a tap target without
-   looking like one. */
+   looking like one (the negative margin keeps that padding out of the
+   spacing). */
 .prestart__account {
   flex: none;
-  margin: 0;
-  padding: 6px 8px;
+  margin: 0 -8px;
+  padding: 7px 8px;
   border: 0;
   border-radius: 6px;
   background: none;
@@ -1005,6 +1008,27 @@ a:hover {
   .prestart__account--aside,
   .prestart__sep {
     display: none;
+  }
+}
+
+/* The smallest boards (a 320px phone) can't fit the content, the "Previous"
+   row and the footer at the roomy spacing: tighten the vertical rhythm so the
+   pill isn't clipped by the board's bottom edge. */
+@container prestart (max-width: 340px) {
+  .prestart__dots {
+    margin-top: 12px;
+  }
+
+  .prestart__prev {
+    margin-top: 10px;
+  }
+
+  .prestart__btn {
+    margin-top: 14px;
+  }
+
+  .prestart__footer {
+    margin-top: 6px;
   }
 }
 
