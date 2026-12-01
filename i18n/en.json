@@ -227,6 +227,10 @@
     "message": "Account & privacy",
     "description": "Small, understated link at the bottom of the start-attempt screen that opens the player's account settings (export or delete their data, move to another device, the privacy page). The \"&\" is a literal ampersand."
   },
+  "prestart.playingAs": {
+    "message": "Playing as {name}",
+    "description": "Footer of the start-attempt screen naming the profile this device plays as, so a player can tell whether a rarely used device holds their usual profile or a fresh one. {name} is the player's display name (rendered bold); an avatar tile sits before it."
+  },
   "today.title": {
     "message": "Today",
     "description": "Section title above today's result chips (ranked result + personal best)."

@@ -879,28 +879,113 @@ a:hover {
   box-shadow: 0 10px 30px -8px var(--accent-soft);
 }
 
-/* The account footer: a quiet text link in the overlay's bottom padding.
+/* The account footer: who is playing ("Playing as <name>", with their avatar)
+   and the account link, one quiet button in the overlay's bottom padding.
    Negative margin pulls it into that padding so it doesn't shift the content;
    padded for a tap target without looking like a button. */
+.prestart {
+  container: prestart / inline-size;
+}
+
 .prestart__account {
   position: relative;
   z-index: 2;
   flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-width: 0;
   margin: 4px 0 -14px;
-  padding: 6px 10px;
+  padding: 4px 6px;
   border: 0;
   background: none;
   font: 500 12px var(--font);
   color: var(--text-mute);
+  white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
-.prestart__account:hover,
-.prestart__account:focus-visible {
+/* The identity pill: the avatar tile (glowing softly in the player's own hue,
+   `--you`) and their name, on a frosted chip that lifts it off the blurred
+   board without competing with the start button. */
+.prestart__who {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 3px 12px 3px 3px;
+  border-radius: 999px;
+  background: light-dark(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.06));
+  box-shadow:
+    inset 0 0 0 1px light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.09)),
+    0 6px 18px -10px var(--you);
+  transition: background 0.15s, box-shadow 0.15s;
+}
+
+.prestart__avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--you);
+  box-shadow: 0 0 10px -2px var(--you);
+  font: 700 12px var(--font);
+  color: #fff;
+}
+
+/* A long name ellipsizes rather than pushing the footer past the board. */
+.prestart__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.prestart__name b {
+  font-weight: 700;
+  color: var(--color);
+}
+
+.prestart__link--aside {
+  flex: none;
+}
+
+.prestart__link--aside::before {
+  content: "·";
+  margin-right: 8px;
+}
+
+/* On a narrow board the identity keeps the room and the label folds away; the
+   button still opens the account section, and its aria-label still names it. */
+@container prestart (max-width: 380px) {
+  .prestart__link--aside {
+    display: none;
+  }
+}
+
+.prestart__account:hover .prestart__who,
+.prestart__account:focus-visible .prestart__who {
+  background: light-dark(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.1));
+}
+
+.prestart__account:hover .prestart__link,
+.prestart__account:focus-visible .prestart__link {
   color: var(--color);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.prestart__account:focus-visible {
+  outline: none;
+}
+
+.prestart__account:focus-visible .prestart__who,
+.prestart__account:focus-visible:not(:has(.prestart__who)) .prestart__link {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 /* Shared panel heading (Today / Previous days / Attempts). */
