@@ -302,12 +302,15 @@ a title link to the day's `/YYYYMMDD?board=` permalink:
   edit or supersede this very message for the rest of the day instead of opening
   a second lit record post. `dayTopBuild` returns `null` — and nothing is sent —
   when the ranked winners ARE the top build and nobody joined them, since the
-  summary already said that; equal tops mean every winner is necessarily a
-  holder (a ranked run is a build like any other in `getIterationBests`), so an
-  equal COUNT is the whole of the duplicate case. It stays a separate
-  **message**, not an addendum inside the summary nor a second embed on the same
-  post, so it can be **moderated independently**: it carries its own message id,
-  so deleting or editing it away leaves the day's ranked result standing.
+  summary already said that. No marker is written then, so the first later build
+  to match or extend that top posts fresh (`decidePbAction`'s `improved`),
+  naming the winner and the matchers. Equal tops mean every winner is
+  necessarily a holder (a ranked run is a build like any other in
+  `getIterationBests`), so an equal COUNT is the whole of the duplicate case. It
+  stays a separate **message**, not an addendum inside the summary nor a second
+  embed on the same post, so it can be **moderated independently**: it carries
+  its own message id, so deleting or editing it away leaves the day's ranked
+  result standing.
 
   Its subject is the best build of the day, measured on the best-build board:
   not who beat the ranked winner, and the winner is never excluded for winning.

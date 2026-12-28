@@ -42,32 +42,44 @@ test("topPbToAnnounce: a non-topping build, a tie, and an extended lead announce
 });
 
 // ── decidePbAction (post / edit / none) ──────────────────────────────────────
-// args: (isTop, me, count, newHolder, marker, actor, stale)
+// args: (isTop, me, count, newHolder, marker, actor, stale, improved)
 
 test("decidePbAction: a new holder posts", () => {
   assertEquals(
-    decidePbAction(true, 55, 1, true, mk({ topUser: "a" }), "me", false),
+    decidePbAction(true, 55, 1, true, mk({ topUser: "a" }), "me", false, true),
     "post",
   );
-  assertEquals(decidePbAction(true, 40, 1, true, null, "me", false), "post");
+  assertEquals(
+    decidePbAction(true, 40, 1, true, null, "me", false, true),
+    "post",
+  );
 });
 
 test("decidePbAction: a non-topping build with no prior record does nothing", () => {
-  assertEquals(decidePbAction(false, 45, 1, false, null, "me", false), "none");
+  assertEquals(
+    decidePbAction(false, 45, 1, false, null, "me", false, true),
+    "none",
+  );
 });
 
 test("decidePbAction: the same holder improving within the window (still sole) edits", () => {
-  assertEquals(decidePbAction(true, 35, 1, false, mk(), "me", false), "edit");
+  assertEquals(
+    decidePbAction(true, 35, 1, false, mk(), "me", false, true),
+    "edit",
+  );
 });
 
 test("decidePbAction: the same holder improving past the window posts anew", () => {
-  assertEquals(decidePbAction(true, 35, 1, false, mk(), "me", true), "post");
+  assertEquals(
+    decidePbAction(true, 35, 1, false, mk(), "me", true, true),
+    "post",
+  );
 });
 
 test("decidePbAction: the same holder improving after a match posts anew (breaks the seal)", () => {
   // held supreme → someone matched (holders 2) → improve, retaking supreme → post.
   assertEquals(
-    decidePbAction(true, 35, 1, false, mk({ holders: 2 }), "me", false),
+    decidePbAction(true, 35, 1, false, mk({ holders: 2 }), "me", false, true),
     "post",
   );
 });
@@ -75,7 +87,7 @@ test("decidePbAction: the same holder improving after a match posts anew (breaks
 test("decidePbAction: a build matching the announced top edits the tie count", () => {
   // "me" ties "a"'s announced top of 30; now two share it.
   assertEquals(
-    decidePbAction(true, 30, 2, false, mk({ topUser: "a" }), "me", false),
+    decidePbAction(true, 30, 2, false, mk({ topUser: "a" }), "me", false, true),
     "edit",
   );
 });
@@ -90,17 +102,60 @@ test("decidePbAction: matching an already-counted tie does nothing", () => {
       mk({ topUser: "a", holders: 2 }),
       "me",
       false,
+      true,
     ),
     "none",
   );
 });
 
 test("decidePbAction: the same holder not improving does nothing", () => {
-  assertEquals(decidePbAction(true, 30, 1, false, mk(), "me", false), "none");
+  assertEquals(
+    decidePbAction(true, 30, 1, false, mk(), "me", false, true),
+    "none",
+  );
 });
 
 test("decidePbAction: the announced holder who got passed does nothing", () => {
-  assertEquals(decidePbAction(false, 30, 1, false, mk(), "me", false), "none");
+  assertEquals(
+    decidePbAction(false, 30, 1, false, mk(), "me", false, true),
+    "none",
+  );
+});
+
+test("decidePbAction: matching a top no record post announced posts", () => {
+  // The daily's sole winner held the top build, so the summary wrote no marker.
+  assertEquals(
+    decidePbAction(true, 30, 2, false, null, "me", false, true),
+    "post",
+  );
+  // A marker left behind at 25 by a failed post: 30 was never announced.
+  assertEquals(
+    decidePbAction(
+      true,
+      30,
+      2,
+      false,
+      mk({ topUser: "a", topTime: 25 }),
+      "me",
+      false,
+      true,
+    ),
+    "post",
+  );
+});
+
+test("decidePbAction: the winner extending an unannounced top posts", () => {
+  assertEquals(
+    decidePbAction(true, 35, 1, false, null, "me", false, true),
+    "post",
+  );
+});
+
+test("decidePbAction: a replay by a holder of an unannounced top does nothing", () => {
+  assertEquals(
+    decidePbAction(true, 30, 2, false, null, "me", false, false),
+    "none",
+  );
 });
 
 // ── pbEmbed ──────────────────────────────────────────────────────────────────

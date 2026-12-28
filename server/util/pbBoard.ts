@@ -11,10 +11,14 @@
 //      - a new holder taking the top (a record-break or the day's first PB)
 //        posts fresh;
 //      - a build MATCHING the announced top edits it with the tie count;
+//      - a build reaching (matching or extending) a top no record post has
+//        announced posts fresh: the daily summary writes no marker when the
+//        ranked winners are the top build (dayTopBuild in
+//        util/dailyAnnounce.ts), so the first match has no post to edit;
 //      - the SAME holder improving their lead edits within 12h
 //        (PB_EDIT_WINDOW_MS) and posts fresh past it OR once the record has
 //        been matched in between;
-//      - ties, non-topping builds and replays do nothing.
+//      - non-topping builds and replays do nothing.
 //
 // Neither throws: a notification/webhook failure must not fail the run. Callers
 // AWAIT onPbBuild: the shutdown drain waits only for in-flight requests, so
@@ -77,7 +81,8 @@ export const topPbToAnnounce = (
 // What the Discord post should do, given the board state and the marker. Pure.
 //   - "post": the actor NEWLY took the sole top (`newHolder`); or holds the
 //     announced top and improved it, but the record has since been matched or
-//     the post is past the window.
+//     the post is past the window; or just reached a top the marker doesn't
+//     hold (`improved`), shared or not.
 //   - "edit": the actor holds the announced top and improved it within the
 //     window while still sole; or a build just matched the announced top.
 //   - "none": anything else.
@@ -89,6 +94,7 @@ export const decidePbAction = (
   marker: { topUser: string; topTime: number; holders: number } | null,
   actor: string,
   stale: boolean, // marker is the actor's and older than the edit window
+  improved: boolean, // this build raised the actor's own best (not a replay)
 ): "post" | "edit" | "none" => {
   if (marker && marker.topUser === actor) {
     // The announced holder: only their own IMPROVEMENT does anything. Edit
@@ -102,6 +108,10 @@ export const decidePbAction = (
   if (marker && isTop && me === marker.topTime && count > marker.holders) {
     return "edit";
   }
+  // The top was never announced as a record: no marker (the daily summary
+  // covered it) or one left behind by a failed post. `improved` keeps a replay
+  // by someone already up there from resurfacing an old board.
+  if (isTop && improved && (!marker || me > marker.topTime)) return "post";
   return "none";
 };
 
@@ -182,6 +192,7 @@ const announce = async (
     },
     actor,
     stale,
+    top > round2(prev ?? -Infinity),
   );
   if (action === "none") return;
 
