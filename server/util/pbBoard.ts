@@ -118,9 +118,11 @@ export const decidePbAction = (
 // The record post's embed: gold for a sole holder, chartreuse once matched; the
 // title links to the day's PB board.
 //
-// A matched top NAMES its matchers. Past MAX_NAMES, or when `matchers` is
-// omitted (the grey-out path rebuilds a SUPERSEDED message from the marker,
-// which stores only the count), it falls back to the count.
+// Once matched, the match is the news: the build may be days old and this its
+// first post (see decidePbAction), so the text must not read as if the holder
+// just set it. A matched top NAMES its matchers. Past MAX_NAMES, or when
+// `matchers` is omitted (the grey-out path rebuilds a SUPERSEDED message from
+// the marker, which stores only the count), it falls back to the count.
 export const pbEmbed = (
   name: string,
   time: number,
@@ -133,21 +135,21 @@ export const pbEmbed = (
   // Display names are player-written markdown; escape before they're set in it.
   name = escapeDiscord(name);
   matchers = matchers?.map(escapeDiscord);
-  const opener = `**${name}** set the top build of ${date} at **${
-    formatSeconds(time)
-  }s**.`;
+  const t = `**${formatSeconds(time)}s**`;
   const matched = count - 1;
   const named = matchers?.length === matched && matched <= MAX_NAMES;
 
-  let description = opener;
-  if (matched === 1) {
-    description += named
-      ? ` Matched by **${matchers![0]}**.`
-      : " 1 player has matched it.";
-  } else if (matched > 1) {
-    description += named
-      ? ` Matched by:\n${matchers!.map((m) => `• ${m}`).join("\n")}`
-      : ` ${matched} players have matched it.`;
+  let description: string;
+  if (matched === 0) {
+    description = `**${name}** set the top build of ${date} at ${t}.`;
+  } else {
+    const by = !named
+      ? ` ${matched} ${matched === 1 ? "player" : "players"}.`
+      : matched === 1
+      ? ` **${matchers![0]}**.`
+      : `:\n${matchers!.map((m) => `• ${m}`).join("\n")}`;
+    description =
+      `**${name}**'s top build of ${date}, ${t}, has been matched by${by}`;
   }
 
   return {

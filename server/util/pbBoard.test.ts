@@ -175,10 +175,16 @@ test("pbEmbed: a sole holder is gold, no tally", () => {
 test("pbEmbed: a matched top names who matched it", () => {
   const two = pbEmbed("alice", 30.5, 2, day, ["bob"]);
   assertEquals(two.color, CHARTREUSE);
-  assertStringIncludes(two.description, "Matched by **bob**.");
+  assertStringIncludes(
+    two.description,
+    "**alice**'s top build of Jul 6, **30.50s**, has been matched by **bob**.",
+  );
 
   const four = pbEmbed("alice", 30.5, 4, day, ["bob", "carol", "dave"]);
-  assertStringIncludes(four.description, "Matched by:\n• bob\n• carol\n• dave");
+  assertStringIncludes(
+    four.description,
+    "has been matched by:\n• bob\n• carol\n• dave",
+  );
 });
 
 test("pbEmbed: without names it falls back to the tie count", () => {
@@ -186,16 +192,16 @@ test("pbEmbed: without names it falls back to the tie count", () => {
   // stores only how many shared the top.
   const two = pbEmbed("alice", 30.5, 2, day);
   assertEquals(two.color, CHARTREUSE);
-  assertStringIncludes(two.description, "1 player has matched it.");
+  assertStringIncludes(two.description, "has been matched by 1 player.");
 
   const four = pbEmbed("alice", 30.5, 4, day);
-  assertStringIncludes(four.description, "3 players have matched it.");
+  assertStringIncludes(four.description, "has been matched by 3 players.");
 });
 
 test("pbEmbed: more than ten matchers collapse to a count", () => {
   const names = Array.from({ length: 11 }, (_, i) => `p${i}`);
   const e = pbEmbed("alice", 30.5, 12, day, names);
-  assertStringIncludes(e.description, "11 players have matched it.");
+  assertStringIncludes(e.description, "has been matched by 11 players.");
   assertEquals(e.description.includes("• p0"), false);
 });
 
@@ -211,6 +217,6 @@ test("pbEmbed: a name list that disagrees with the count is not trusted", () => 
   // The count is the authority: a short name list must not understate a tie.
   assertStringIncludes(
     pbEmbed("alice", 30.5, 4, day, ["bob"]).description,
-    "3 players have matched it.",
+    "has been matched by 3 players.",
   );
 });
