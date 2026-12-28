@@ -12,8 +12,8 @@ test("dailyEmbed / pbEmbed: a player's name can't inject markdown", () => {
   const d = dailyEmbed([evil], 42.1, day);
   assertStringIncludes(d.description, `**${safe}** won the daily`);
   const p = pbEmbed(evil, 30.5, 2, day, ["**x**"]);
-  assertStringIncludes(p.description, `**${safe}** set the top build`);
-  assertStringIncludes(p.description, "Matched by **\\*\\*x\\*\\***.");
+  assertStringIncludes(p.description, `**${safe}**'s top build`);
+  assertStringIncludes(p.description, "matched by **\\*\\*x\\*\\***.");
 });
 
 test("dailyEmbed: a sole winner is gold", () => {

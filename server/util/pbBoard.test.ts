@@ -42,32 +42,44 @@ test("topPbToAnnounce: a non-topping build, a tie, and an extended lead announce
 });
 
 // ── decidePbAction (post / edit / none) ──────────────────────────────────────
-// args: (isTop, me, count, newHolder, marker, actor, stale)
+// args: (isTop, me, count, newHolder, marker, actor, stale, improved)
 
 test("decidePbAction: a new holder posts", () => {
   assertEquals(
-    decidePbAction(true, 55, 1, true, mk({ topUser: "a" }), "me", false),
+    decidePbAction(true, 55, 1, true, mk({ topUser: "a" }), "me", false, true),
     "post",
   );
-  assertEquals(decidePbAction(true, 40, 1, true, null, "me", false), "post");
+  assertEquals(
+    decidePbAction(true, 40, 1, true, null, "me", false, true),
+    "post",
+  );
 });
 
 test("decidePbAction: a non-topping build with no prior record does nothing", () => {
-  assertEquals(decidePbAction(false, 45, 1, false, null, "me", false), "none");
+  assertEquals(
+    decidePbAction(false, 45, 1, false, null, "me", false, true),
+    "none",
+  );
 });
 
 test("decidePbAction: the same holder improving within the window (still sole) edits", () => {
-  assertEquals(decidePbAction(true, 35, 1, false, mk(), "me", false), "edit");
+  assertEquals(
+    decidePbAction(true, 35, 1, false, mk(), "me", false, true),
+    "edit",
+  );
 });
 
 test("decidePbAction: the same holder improving past the window posts anew", () => {
-  assertEquals(decidePbAction(true, 35, 1, false, mk(), "me", true), "post");
+  assertEquals(
+    decidePbAction(true, 35, 1, false, mk(), "me", true, true),
+    "post",
+  );
 });
 
 test("decidePbAction: the same holder improving after a match posts anew (breaks the seal)", () => {
   // held supreme → someone matched (holders 2) → improve, retaking supreme → post.
   assertEquals(
-    decidePbAction(true, 35, 1, false, mk({ holders: 2 }), "me", false),
+    decidePbAction(true, 35, 1, false, mk({ holders: 2 }), "me", false, true),
     "post",
   );
 });
@@ -75,7 +87,7 @@ test("decidePbAction: the same holder improving after a match posts anew (breaks
 test("decidePbAction: a build matching the announced top edits the tie count", () => {
   // "me" ties "a"'s announced top of 30; now two share it.
   assertEquals(
-    decidePbAction(true, 30, 2, false, mk({ topUser: "a" }), "me", false),
+    decidePbAction(true, 30, 2, false, mk({ topUser: "a" }), "me", false, true),
     "edit",
   );
 });
@@ -90,17 +102,60 @@ test("decidePbAction: matching an already-counted tie does nothing", () => {
       mk({ topUser: "a", holders: 2 }),
       "me",
       false,
+      true,
     ),
     "none",
   );
 });
 
 test("decidePbAction: the same holder not improving does nothing", () => {
-  assertEquals(decidePbAction(true, 30, 1, false, mk(), "me", false), "none");
+  assertEquals(
+    decidePbAction(true, 30, 1, false, mk(), "me", false, true),
+    "none",
+  );
 });
 
 test("decidePbAction: the announced holder who got passed does nothing", () => {
-  assertEquals(decidePbAction(false, 30, 1, false, mk(), "me", false), "none");
+  assertEquals(
+    decidePbAction(false, 30, 1, false, mk(), "me", false, true),
+    "none",
+  );
+});
+
+test("decidePbAction: matching a top no record post announced posts", () => {
+  // The daily's sole winner held the top build, so the summary wrote no marker.
+  assertEquals(
+    decidePbAction(true, 30, 2, false, null, "me", false, true),
+    "post",
+  );
+  // A marker left behind at 25 by a failed post: 30 was never announced.
+  assertEquals(
+    decidePbAction(
+      true,
+      30,
+      2,
+      false,
+      mk({ topUser: "a", topTime: 25 }),
+      "me",
+      false,
+      true,
+    ),
+    "post",
+  );
+});
+
+test("decidePbAction: the winner extending an unannounced top posts", () => {
+  assertEquals(
+    decidePbAction(true, 35, 1, false, null, "me", false, true),
+    "post",
+  );
+});
+
+test("decidePbAction: a replay by a holder of an unannounced top does nothing", () => {
+  assertEquals(
+    decidePbAction(true, 30, 2, false, null, "me", false, false),
+    "none",
+  );
 });
 
 // ── pbEmbed ──────────────────────────────────────────────────────────────────
@@ -120,10 +175,16 @@ test("pbEmbed: a sole holder is gold, no tally", () => {
 test("pbEmbed: a matched top names who matched it", () => {
   const two = pbEmbed("alice", 30.5, 2, day, ["bob"]);
   assertEquals(two.color, CHARTREUSE);
-  assertStringIncludes(two.description, "Matched by **bob**.");
+  assertStringIncludes(
+    two.description,
+    "**alice**'s top build of Jul 6, **30.50s**, has been matched by **bob**.",
+  );
 
   const four = pbEmbed("alice", 30.5, 4, day, ["bob", "carol", "dave"]);
-  assertStringIncludes(four.description, "Matched by:\n• bob\n• carol\n• dave");
+  assertStringIncludes(
+    four.description,
+    "has been matched by:\n• bob\n• carol\n• dave",
+  );
 });
 
 test("pbEmbed: without names it falls back to the tie count", () => {
@@ -131,16 +192,16 @@ test("pbEmbed: without names it falls back to the tie count", () => {
   // stores only how many shared the top.
   const two = pbEmbed("alice", 30.5, 2, day);
   assertEquals(two.color, CHARTREUSE);
-  assertStringIncludes(two.description, "1 player has matched it.");
+  assertStringIncludes(two.description, "has been matched by 1 player.");
 
   const four = pbEmbed("alice", 30.5, 4, day);
-  assertStringIncludes(four.description, "3 players have matched it.");
+  assertStringIncludes(four.description, "has been matched by 3 players.");
 });
 
 test("pbEmbed: more than ten matchers collapse to a count", () => {
   const names = Array.from({ length: 11 }, (_, i) => `p${i}`);
   const e = pbEmbed("alice", 30.5, 12, day, names);
-  assertStringIncludes(e.description, "11 players have matched it.");
+  assertStringIncludes(e.description, "has been matched by 11 players.");
   assertEquals(e.description.includes("• p0"), false);
 });
 
@@ -156,6 +217,6 @@ test("pbEmbed: a name list that disagrees with the count is not trusted", () => 
   // The count is the authority: a short name list must not understate a tie.
   assertStringIncludes(
     pbEmbed("alice", 30.5, 4, day, ["bob"]).description,
-    "3 players have matched it.",
+    "has been matched by 3 players.",
   );
 });
